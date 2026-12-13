@@ -1,9 +1,11 @@
 # Multi-Step Autonomous Agent
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sabarish-ss/autonomous-agent/blob/main/notebook.ipynb)
+
 Policy-compliant LangGraph customer-support agent powered by Gemini 3.8 Flash (`google_genai:gemini-3.8-flash`), with code-enforced tool guardrails, human-in-the-loop interrupts before irreversible actions, trace inspection, and `tau-bench`-style `pass@k` evaluation.
 
 ## Quick Start
-- **Notebook:** [`notebook.ipynb`](./notebook.ipynb)
+- **Notebook:** [`notebook.ipynb`](./notebook.ipynb) | [Open directly in Google Colab](https://colab.research.google.com/github/sabarish-ss/autonomous-agent/blob/main/notebook.ipynb)
 - **Runtime:** CPU (no GPU required)
 - **LLM & Stack:** `google_genai:gemini-3.8-flash` (`langchain-google-genai`, `langgraph`, `InMemorySaver`)
 - **Colab Auth:** Reads `GEMINI_API_KEY` or `GOOGLE_API_KEY` automatically from Colab Secrets (optional `LANGSMITH_API_KEY`)
