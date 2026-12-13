@@ -1,12 +1,13 @@
 # Multi-Step Autonomous Agent
 
-Policy-compliant LangGraph customer-support agent with code-enforced tool guardrails, human-in-the-loop interrupts before irreversible actions, trace inspection, and `tau-bench`-style `pass@k` evaluation.
+Policy-compliant LangGraph customer-support agent powered by Gemini 3.8 Flash (`google_genai:gemini-3.8-flash`), with code-enforced tool guardrails, human-in-the-loop interrupts before irreversible actions, trace inspection, and `tau-bench`-style `pass@k` evaluation.
 
 ## Quick Start
 - **Notebook:** [`notebook.ipynb`](./notebook.ipynb)
 - **Runtime:** CPU (no GPU required)
+- **LLM & Stack:** `google_genai:gemini-3.8-flash` (`langchain-google-genai`, `langgraph`, `InMemorySaver`)
+- **Colab Auth:** Reads `GEMINI_API_KEY` or `GOOGLE_API_KEY` automatically from Colab Secrets (optional `LANGSMITH_API_KEY`)
 - **Run Modes:** `QUICK_RUN = True` (3 tasks x 1 trial) | `QUICK_RUN = False` (8 tasks x 3 trials for `pass@k`)
-- **Observability:** Built-in local `show_trace(thread_id)` + optional LangSmith tracing
 
 ## Architecture & Decision Flowchart
 
@@ -15,14 +16,16 @@ Policy-compliant LangGraph customer-support agent with code-enforced tool guardr
                                    │
                                    ▼
                  ┌───────────────────────────────────┐
-                 │  Step 0-2: Store World & Policy   │
-                 │  • Users, orders, plain-text rules│
+                 │  Step 0-2: Auth, Store & Policy   │
+                 │  • load_gemini_key() via Secrets  │
+                 │  • Users, orders, written policy  │
                  └─────────────────┬─────────────────┘
                                    │
                                    ▼
                  ┌───────────────────────────────────┐
                  │  Step 4: LangGraph Agent Loop     │
-                 │  • agent_step(MessagesState)      │
+                 │  • StateGraph(MessagesState)      │
+                 │  • gemini-3.8-flash.bind_tools()  │
                  └─────────────────┬─────────────────┘
                                    │
              has tool_calls? ──────┴────── Final text response?
@@ -68,8 +71,3 @@ Policy-compliant LangGraph customer-support agent with code-enforced tool guardr
                                    ▼
                  ● Step 10: Record Winner in Decision Log
 ```
-
-## Key Decisions Captured
-- **Policy vs. Code Guardrails:** Test removing code-level `check_owner()` checks to prove why policy prompts alone fail.
-- **Human-in-the-Loop Strictness:** Compare strict vs. lenient `auto_reviewer` approval thresholds on task success.
-- **Reliability:** Measure `pass@k` across 3 trials per task and bucket failure traces.
