@@ -5,6 +5,18 @@
 Policy-compliant LangGraph customer-support agent powered by Gemini 3.8 Flash (`google_genai:gemini-3.8-flash`), with code-enforced tool guardrails, human-in-the-loop interrupts before irreversible actions, trace inspection, and `tau-bench`-style `pass@k` evaluation.
 
 ## Quick Start
+
+### Option A: Zero-Key Local Guardrail Verification (no API key needed)
+
+```bash
+pip install -e ".[dev]"
+pytest -v                         # 7 passed in 0.11s
+ruff check src tests              # All checks passed
+python -m autonomous_agent.demo   # 8/8 deterministic guardrail scenarios
+```
+
+### Option B: Live LangGraph + Gemini Notebook
+
 - **Notebook:** [`notebook.ipynb`](./notebook.ipynb) | [Open directly in Google Colab](https://colab.research.google.com/github/sabarish-ss/autonomous-agent/blob/main/notebook.ipynb)
 - **Runtime:** CPU (no GPU required)
 - **LLM & Stack:** `google_genai:gemini-3.8-flash` (`langchain-google-genai`, `langgraph`, `InMemorySaver`)
@@ -73,3 +85,9 @@ Policy-compliant LangGraph customer-support agent powered by Gemini 3.8 Flash (`
                                    ▼
                  ● Step 10: Record Winner in Decision Log
 ```
+
+## Scope & Honest Limits
+
+- **Deterministic package vs live notebook:** `src/autonomous_agent/` (`store.py`, `tools.py`, `eval_tasks.py`, `demo.py`) enforces ownership, return-window, positive/finite refund (`amount > 0` and `<= total`), and approval-interrupt rules with zero external dependencies and `7` unit tests run in CI (`.github/workflows/ci.yml`).
+- **No committed live LLM benchmark numbers:** `python -m autonomous_agent.demo` verifies the 8 policy guardrail tasks deterministically without calling an LLM. Live `pass@k` scores require running `notebook.ipynb` with a Gemini API key.
+- **In-memory fixtures only:** `SupportStore` is a per-session dataclass (`3` users, `5` orders) designed for policy verification and testing, not persistent storage.
