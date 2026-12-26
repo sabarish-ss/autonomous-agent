@@ -86,3 +86,16 @@ def test_score_task_run_and_pass_at_k() -> None:
     assert pass_at_k(3, 1, 2) == pytest.approx(2 / 3)
     with pytest.raises(ValueError):
         pass_at_k(2, 1, 3)
+
+
+def test_double_refund_and_demo_walkthrough() -> None:
+    from autonomous_agent.demo import run_all_scenarios
+
+    store = make_store()
+    find_user(store, email="maya@example.com")
+    assert "Refunded 120.00 USD." == refund(store, "O1001", 120.0)
+    assert "not allowed" in refund(store, "O1001", 10.0)
+
+    results = run_all_scenarios()
+    assert len(results) == len(TASKS)
+    assert all(r["success"] for r in results)
